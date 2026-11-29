@@ -145,6 +145,22 @@ body{background:#dfe9ef}
 #toast.show{opacity:1}
 #toast div{zoom:var(--z);background:rgba(51,36,41,.92);color:#fff;border-radius:20px;padding:11px 18px;font-size:12px;font-weight:500;white-space:nowrap;line-height:14px}
 @media (max-height:700px){#toast{top:calc(100% - 90px)}}
+/* music toggle */
+#bgm{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px, calc((100vw - 390px * var(--z)) / 2 + 12px));z-index:70;width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(143,36,72,.18);
+  display:none;align-items:center;justify-content:center;color:#8f2448;transition:opacity .3s,transform .15s}
+#bgm.show{display:flex;animation:fadeIn .4s ease}
+#bgm:active{transform:scale(.92)}
+#bgm svg{width:16px;height:16px;display:block}
+#bgm .off{display:none}
+#bgm.muted .on{display:none}
+#bgm.muted .off{display:block}
+#bgm .bars rect{transform-origin:50% 100%;animation:eq 1s ease-in-out infinite}
+#bgm .bars rect:nth-child(2){animation-delay:-.4s}
+#bgm .bars rect:nth-child(3){animation-delay:-.7s}
+@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){#bgm .bars rect{animation:none}}
+
 </style>
 </head>
 <body>
@@ -226,6 +242,12 @@ body{background:#dfe9ef}
 </div>
 
 <div id="toast"><div></div></div>
+<audio id="music" src="assets/music.mp3" preload="auto" loop playsinline></audio>
+<button id="bgm" class="muted" type="button" aria-label="배경음악 켜기">
+  <svg class="on bars" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="2.2" height="10" rx="1.1" fill="currentColor"/><rect x="6.9" y="3" width="2.2" height="10" rx="1.1" fill="currentColor"/><rect x="11.3" y="3" width="2.2" height="10" rx="1.1" fill="currentColor"/></svg>
+  <svg class="off" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="9.5" width="2.2" height="3.5" rx="1.1" fill="currentColor" opacity=".55"/><rect x="6.9" y="9.5" width="2.2" height="3.5" rx="1.1" fill="currentColor" opacity=".55"/><rect x="11.3" y="9.5" width="2.2" height="3.5" rx="1.1" fill="currentColor" opacity=".55"/><path d="M2 2.5 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+</button>
+
 
 <script src="flakes.js"></script>
 <script>
@@ -364,7 +386,18 @@ fitCover(); addEventListener('resize',fitCover);
 /* 항상 커버로 시작. '오늘 하루동안 보지 않기'를 누른 날은 커버 → 메인 페이드인(모달 없음) */
 cover.style.display='block'; document.body.classList.add('lock');
 app.addEventListener('animationend',()=>{ app.classList.remove('fadein'); app.classList.add('show'); });
-cover.addEventListener('click',()=>{ cover.style.display='none'; (window.__coverAnims||[]).forEach(a=>a.cancel()); window.scrollTo(0,0); startSnow();
+/* ---------- 배경음악: 커버부터 재생 시도 → 브라우저가 막으면 첫 터치(커버 누르기)에 시작 ---------- */
+const music=$('#music'), bgm=$('#bgm'); music.volume=0.6;
+let wantMusic = store.get('bgm')!=='off';
+function setBtn(){ const on=!music.paused; bgm.classList.toggle('muted',!on); bgm.setAttribute('aria-label', on?'배경음악 끄기':'배경음악 켜기'); }
+function playMusic(){ if(!wantMusic) return; const p=music.play(); if(p&&p.then) p.then(setBtn).catch(setBtn); else setBtn(); }
+music.addEventListener('play',setBtn); music.addEventListener('pause',setBtn);
+playMusic(); // 자동재생이 허용된 환경에서는 커버에서 바로 시작
+const firstTouch=()=>{ if(music.paused) playMusic(); };
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,firstTouch,{once:true,capture:true}));
+bgm.addEventListener('click',e=>{ e.stopPropagation(); if(music.paused){ wantMusic=true; store.set('bgm','on'); music.play().catch(()=>{}); } else { wantMusic=false; store.set('bgm','off'); music.pause(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(!music.paused){ music.pause(); music.dataset.resume='1'; } } else if(music.dataset.resume){ delete music.dataset.resume; playMusic(); } });
+cover.addEventListener('click',()=>{ playMusic(); bgm.classList.add('show'); cover.style.display='none'; (window.__coverAnims||[]).forEach(a=>a.cancel()); window.scrollTo(0,0); startSnow();
   if(store.get('rsvpHide')===todayKey()){ document.body.classList.remove('lock'); app.classList.add('fadein'); }
   else{ app.classList.add('show'); openOv('ovRsvp','fade'); } },{once:true});
 
