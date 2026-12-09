@@ -66,7 +66,7 @@ body{background:#dfe9ef}
 #coverSnow svg{display:block;width:100%;height:100%}
 
 /* instax */
-#instax{position:absolute;left:2.5px;top:1952px;width:390px;height:420px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#instax{position:absolute;left:2.5px;top:1952px;width:390px;height:420px;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 .card{position:absolute;left:0;top:0;width:255px;height:310px;transform-origin:0 0;will-change:transform,opacity}
 .card img{position:absolute;left:-2px;top:0;width:259.2px;height:314px;pointer-events:none;-webkit-user-drag:none}
 #instaxNum{position:absolute;left:135px;top:350px;width:120px;height:45px;pointer-events:none}
@@ -521,11 +521,12 @@ function prev(){ if(busy) return; busy=true; const p=(cur-1+N)%N, c=cards[p];
   c.style.transition='transform .38s ease-in-out'; c.style.transform=mtx(SLOT.front); numImg.src=`assets/num${cur+1}.webp`;
   setTimeout(()=>{ layout(); busy=false; },400); }
 let sx=null, sy=null, moved=false;
-stack.addEventListener('pointerdown',e=>{ sx=e.clientX; sy=e.clientY; moved=false; });
+const pts=new Set(); let multi=false;
+stack.addEventListener('pointerdown',e=>{ pts.add(e.pointerId); if(pts.size>1){ multi=true; sx=null; return; } multi=false; sx=e.clientX; sy=e.clientY; moved=false; });
 stack.addEventListener('pointermove',e=>{ if(sx!==null && Math.abs(e.clientX-sx)>8) moved=true; });
-stack.addEventListener('pointerup',e=>{ if(sx===null) return; const dx=e.clientX-sx, dy=e.clientY-sy; sx=null;
+stack.addEventListener('pointerup',e=>{ pts.delete(e.pointerId); if(multi||sx===null){ if(!pts.size) multi=false; return; } if(window.visualViewport&&visualViewport.scale>1.05&&Math.abs(e.clientX-sx)>8){ sx=null; return; } const dx=e.clientX-sx, dy=e.clientY-sy; sx=null;
   if(Math.abs(dx)>30 && Math.abs(dx)>Math.abs(dy)) { dx>0? next() : prev(); } else if(!moved && Math.abs(dy)<10) next(); });
-stack.addEventListener('pointercancel',()=>{ sx=null; });
+stack.addEventListener('pointercancel',e=>{ pts.delete(e.pointerId); sx=null; if(!pts.size) multi=false; });
 
 /* ---------- map (네이버 실시간 지도 · 드래그/확대 가능) ---------- */
 (function(){
