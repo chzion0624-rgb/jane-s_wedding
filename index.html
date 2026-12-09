@@ -150,6 +150,12 @@ body{background:#dfe9ef}
 #toast div{zoom:var(--z);background:rgba(51,36,41,.92);color:#fff;border-radius:20px;padding:11px 18px;font-size:12px;font-weight:500;white-space:nowrap;line-height:14px}
 @media (max-height:700px){#toast{top:calc(100% - 90px)}}
 
+
+/* scroll reveal (신랑·신부 정보, 연락하기 버튼) */
+.rv{position:absolute;pointer-events:none;opacity:0;transform:translateY(22px);transition:opacity .9s ease-out,transform .9s cubic-bezier(.2,.7,.2,1);will-change:opacity,transform}
+.rv img{width:100%;height:100%;display:block}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 /* calendar stamp */
 #stamp{position:absolute;left:312px;top:1479px;width:33px;height:41px;pointer-events:none;opacity:0;transform:scale(2.4) rotate(-14deg);transform-origin:50% 55%}
 #stamp img{width:100%;height:100%;display:block}
@@ -180,6 +186,11 @@ body{background:#dfe9ef}
 
 <div id="app" class="z">
   <section id="seg1" class="seg"><div class="fg"></div>
+    <div class="rv" data-d="0" style="left:73px;top:761px;width:123px;height:160px"><img src="assets/r_gstamp.webp" alt=""></div>
+    <div class="rv" data-d="120" style="left:194px;top:771px;width:121px;height:159px"><img src="assets/r_bstamp.webp" alt=""></div>
+    <div class="rv" data-d="0" style="left:92px;top:949px;width:206px;height:21px"><img src="assets/r_gtxt.webp" alt=""></div>
+    <div class="rv" data-d="140" style="left:100px;top:982px;width:191px;height:21px"><img src="assets/r_btxt.webp" alt=""></div>
+    <div class="rv" data-d="0" style="left:122px;top:1031px;width:147px;height:47px"><img src="assets/r_contact.webp" alt=""></div>
     <button class="hot" id="btnContact" style="left:128px;top:1037px;width:135px;height:35px" aria-label="축하 연락하기"></button>
 
     <div id="stamp" aria-hidden="true"><img src="assets/stamp.webp" alt=""></div>
@@ -488,6 +499,13 @@ function startSnow(){
   }
   requestAnimationFrame(frame);
 }
+
+/* ---------- 스크롤하면 아래에서 올라오며 페이드인 ---------- */
+(function(){ const els=$$('.rv'); const show=el=>setTimeout(()=>el.classList.add('in'), +el.dataset.d||0);
+  if(!('IntersectionObserver' in window)) return els.forEach(el=>el.classList.add('in'));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ show(e.target); io.unobserve(e.target); } }),{rootMargin:'0px 0px -12% 0px',threshold:0.15});
+  els.forEach(el=>io.observe(el));
+})();
 
 /* ---------- 달력 스탬프: 화면에 들어오면 쿵 찍히기 ---------- */
 (function(){ const st=$('#stamp'); if(!st) return;
