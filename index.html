@@ -41,11 +41,11 @@ body{background:#dfe9ef}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .seg{position:relative;width:390px;background-repeat:no-repeat}
 #seg1{height:4646px;background-image:url(assets/base0.webp),url(assets/base1.webp),url(assets/base2.webp),url(assets/base3.webp),url(assets/base4.webp);background-size:390px 1000px;background-position:0 0,0 1000px,0 2000px,0 3000px,0 4000px}
-#seg2{background-image:url(assets/base4.webp);background-size:390px 1000px;background-position:0 -646px;padding:0 45px 2px}
+#seg2{background-image:url(assets/seg2top.webp),url(assets/seg2gap.webp);background-size:390px 106px,390px 50px;background-position:0 0,0 0;background-repeat:no-repeat,repeat-y;padding:0 45px 2px}
 #seg3{height:395px;background-image:url(assets/base4.webp),url(assets/base5.webp);background-size:390px 1000px,390px 147px;background-position:0 -752px,0 248px}
 .fg{position:absolute;left:0;top:0;width:390px;height:100%;z-index:1;pointer-events:none;background-repeat:no-repeat}
 #seg1 .fg{background-image:url(assets/fg0.webp),url(assets/fg1.webp?v=3),url(assets/fg2.webp),url(assets/fg3.webp),url(assets/fg4.webp);background-size:390px 1000px;background-position:0 0,0 1000px,0 2000px,0 3000px,0 4000px}
-#seg2 .fg{background-image:url(assets/fg4.webp);background-size:390px 1000px;background-position:0 -646px}
+#seg2 .fg{height:106px;background-image:url(assets/fg4.webp);background-size:390px 1000px;background-position:0 -646px}
 #seg3 .fg{background-image:url(assets/fg4.webp),url(assets/fg5.webp);background-size:390px 1000px,390px 147px;background-position:0 -752px,0 248px}
 .seg>*:not(.fg){z-index:2}
 #seg2 .acc{position:relative}
@@ -115,10 +115,11 @@ body{background:#dfe9ef}
 .acc .btn svg{transition:transform .3s ease}
 .acc .blk.open .btn svg{transform:rotate(180deg)}
 .acc .panel{height:0;overflow:hidden;opacity:0;transition:height .3s ease,opacity .3s ease;background:rgba(255,255,255,.6);border:1px solid transparent;border-top:0;position:relative}
-.acc .blk.open .panel{height:74px;opacity:1;border-color:var(--line)}
+.acc .blk.open .panel{height:var(--ph,74px);opacity:1;border-color:var(--line)}
 .acc .in{position:absolute;left:0;top:0;width:298px;height:74px}
-.acc .k{position:absolute;left:18px;top:17px;font-size:11px;color:var(--rose)}
-.acc .n{position:absolute;left:45px;top:15px;font-size:14px;color:var(--wine)}
+.acc .in+.in{border-top:1px solid var(--line)}
+.acc .k{position:absolute;left:18px;top:17px;font-size:11px;color:var(--rose);width:34px}
+.acc .n{position:absolute;left:52px;top:15px;font-size:14px;color:var(--wine)}
 .acc .a{position:absolute;left:18px;top:42px;font-size:12px;color:rgba(143,36,72,.75)}
 .acc .cp{position:absolute;left:216px;top:22px;width:66px;height:30px;border-radius:3.6px;background:var(--wine);color:#fff;font-size:11px;font-family:'MapoFlowerIsland','Pretendard',serif}
 .acc .cp:active{filter:brightness(1.15)}
@@ -186,11 +187,11 @@ body{background:#dfe9ef}
     <div class="acc" id="acc">
       <div class="blk" data-k="g">
         <button class="btn">신랑측 계좌번호 <svg width="10" height="5" viewBox="0 0 10 5"><path d="M.6.6 5 4.4 9.4.6" fill="none" stroke="#8f2448" stroke-width="1.2"/></svg></button>
-        <div class="panel"><div class="in"><span class="k">신랑</span><span class="n">이인제</span><span class="a" data-b="새마을금고" data-x="ODk1MzA4NjQyMzAwOQ=="></span><button class="cp" data-b="새마을금고" data-x="ODk1MzA4NjQyMzAwOQ==" data-n="이인제">계좌 복사</button></div></div>
+        <div class="panel" style="--ph:222px"><div class="in" style="top:0px"><span class="k">신랑</span><span class="n">이인제</span><span class="a" data-b="새마을금고" data-x="ODk1MzA4NjQyMzAwOQ=="></span><button class="cp" data-b="새마을금고" data-x="ODk1MzA4NjQyMzAwOQ==" data-n="이인제">계좌 복사</button></div><div class="in" style="top:74px"><span class="k">신랑부</span><span class="n">이호열</span><span class="a" data-b="국민은행" data-x="MjAwNTAyMzkxMDg2MDg="></span><button class="cp" data-b="국민은행" data-x="MjAwNTAyMzkxMDg2MDg=" data-n="이호열">계좌 복사</button></div><div class="in" style="top:148px"><span class="k">신랑모</span><span class="n">김준혜</span><span class="a" data-b="대구은행" data-x="OTY4NDQwNzA1MjA="></span><button class="cp" data-b="대구은행" data-x="OTY4NDQwNzA1MjA=" data-n="김준혜">계좌 복사</button></div></div>
       </div>
       <div class="blk" data-k="b">
         <button class="btn">신부측 계좌번호 <svg width="10" height="5" viewBox="0 0 10 5"><path d="M.6.6 5 4.4 9.4.6" fill="none" stroke="#8f2448" stroke-width="1.2"/></svg></button>
-        <div class="panel"><div class="in"><span class="k">신부</span><span class="n">최시온</span><span class="a" data-b="카카오뱅크" data-x="NTkyODAyMjAxMzMzMw=="></span><button class="cp" data-b="카카오뱅크" data-x="NTkyODAyMjAxMzMzMw==" data-n="최시온">계좌 복사</button></div></div>
+        <div class="panel" style="--ph:74px"><div class="in"><span class="k">신부</span><span class="n">최시온</span><span class="a" data-b="카카오뱅크" data-x="NTkyODAyMjAxMzMzMw=="></span><button class="cp" data-b="카카오뱅크" data-x="NTkyODAyMjAxMzMzMw==" data-n="최시온">계좌 복사</button></div></div>
       </div>
     </div>
   </section>
